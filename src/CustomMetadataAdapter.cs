@@ -2,6 +2,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 
 namespace Il2CppDumper
 {
@@ -157,7 +158,7 @@ namespace Il2CppDumper
             pairs["windowsRuntimeStrings"] = (0, 0);
 
             using var headerStream = new MemoryStream();
-            using (var writer = new BinaryWriter(headerStream))
+            using (var writer = new BinaryWriter(headerStream, Encoding.UTF8, true))
             {
                 writer.Write(Magic);
                 writer.Write(MetadataVersion);
