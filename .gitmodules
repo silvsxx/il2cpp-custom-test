@@ -1,0 +1,3 @@
+[submodule "upstream/Il2CppDumper"]
+	path = upstream/Il2CppDumper
+	url = https://github.com/Perfare/Il2CppDumper.git
