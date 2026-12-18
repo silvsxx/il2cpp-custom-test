@@ -94,7 +94,9 @@ namespace Il2CppDumper
                 if (Regions[i - 1].Offset + Regions[i - 1].Size != Regions[i].Offset)
                     return false;
 
-            return true;
+            return available.Count == 2 &&
+                   available.TryGetValue(0x343FF, out int firstTag) && firstTag == 1 &&
+                   available.TryGetValue(0x8AD0F, out int secondTag) && secondTag == 1;
         }
 
         private static bool Consume(Dictionary<uint, int> available, uint value)
