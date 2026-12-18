@@ -1,0 +1,21 @@
+name: build
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Apply custom metadata adapter
+        run: python tools/apply_adaptation.py
+      - name: Build Il2CppDumper
+        run: dotnet build upstream/Il2CppDumper/Il2CppDumper.sln -c Release -f net8.0
