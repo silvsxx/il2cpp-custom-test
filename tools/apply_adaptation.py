@@ -26,6 +26,29 @@ if "CustomMetadataAdapter.Normalize(metadataBytes)" not in program:
         raise SystemExit("Could not locate metadata initialization in upstream Program.cs")
     program = program.replace(old, new, 1)
 
+old_fallback = """                        Console.WriteLine("Use custom PE loader");
+                        il2Cpp = PELoader.Load(il2cppPath);
+                        il2Cpp.SetProperties(version, metadata.metadataUsagesCount);
+                        flag = il2Cpp.PlusSearch(metadata.methodDefs.Count(x => x.methodIndex >= 0), metadata.typeDefs.Length, metadata.imageDefs.Length);"""
+new_fallback = """                        Console.WriteLine("Use custom PE loader");
+                        try
+                        {
+                            var customPe = PELoader.Load(il2cppPath);
+                            customPe.SetProperties(version, metadata.metadataUsagesCount);
+                            il2Cpp = customPe;
+                            flag = il2Cpp.PlusSearch(metadata.methodDefs.Count(x => x.methodIndex >= 0), metadata.typeDefs.Length, metadata.imageDefs.Length);
+                        }
+                        catch (System.ComponentModel.Win32Exception e)
+                        {
+                            Console.WriteLine($"WARNING: Windows could not map GameAssembly.dll (Win32 error {e.NativeErrorCode}).");
+                            Console.WriteLine("Continuing with the original PE parser; make sure the game's dependent DLLs are available beside GameAssembly.dll.");
+                        }"""
+
+if new_fallback not in program:
+    if old_fallback not in program:
+        raise SystemExit("Could not locate upstream custom PE loader fallback block")
+    program = program.replace(old_fallback, new_fallback, 1)
+
 PROGRAM.write_text(program, encoding="utf-8")
 ADAPTER_TARGET.parent.mkdir(parents=True, exist_ok=True)
 ADAPTER_TARGET.write_text(ADAPTER_SOURCE.read_text(encoding="utf-8"), encoding="utf-8")
